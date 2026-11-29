@@ -80,11 +80,12 @@ class _ObjectDataInput(ObjectDataInput):
         return value
 
     def read_char(self):
-        char_ord = self.read_short()
+        char_ord = self.read_unsigned_short()
         return chr(char_ord)
 
     def read_char_positional(self, position: int) -> str:
-        char_ord = self.read_short_positional(position)
+        self._check_available(position, SHORT_SIZE_IN_BYTES)
+        char_ord = self._FMT_CHAR.unpack_from(self._buffer, position)[0]
         return chr(char_ord)
 
     def read_short(self):

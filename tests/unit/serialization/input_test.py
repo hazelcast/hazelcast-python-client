@@ -113,6 +113,15 @@ class InputTestCase(unittest.TestCase):
         with self.assertRaises(EOFError):
             inp.read_char_positional(100)
 
+    def test_read_char_with_code_point_above_signed_short_range(self):
+        inp = _ObjectDataInput(bytearray([0xFF, 0x21]))
+        self.assertEqual("Ａ", inp.read_char())
+
+    def test_read_char_positional_with_code_point_above_signed_short_range(self):
+        inp = _ObjectDataInput(bytearray([0xFF, 0x21]))
+        self.assertEqual("Ａ", inp.read_char_positional(0))
+        self.assertEqual(0, inp.position())
+
     def test_read_short(self):
         inp = _ObjectDataInput(bytearray([91, 160, 164, 96, 0, 49]))
         self.assertEqual(23456, inp.read_short())
