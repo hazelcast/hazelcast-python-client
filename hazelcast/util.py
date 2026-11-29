@@ -431,7 +431,7 @@ def member_of_larger_same_version_group(members):
         count = count0
         version = version0
     else:
-        count = count0
+        count = count1
         version = version1
 
     # return a random member from the larger group

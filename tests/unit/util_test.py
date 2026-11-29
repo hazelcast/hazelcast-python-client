@@ -1,3 +1,7 @@
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
 from parameterized import parameterized
 
 from hazelcast.config import (
@@ -7,8 +11,12 @@ from hazelcast.config import (
     QueryConstants,
     UniqueKeyTransformation,
 )
-from hazelcast.util import calculate_version, int_from_bytes, int_to_bytes
-from unittest import TestCase
+from hazelcast.util import (
+    calculate_version,
+    int_from_bytes,
+    int_to_bytes,
+    member_of_larger_same_version_group,
+)
 
 
 class VersionUtilTest(TestCase):
@@ -131,3 +139,19 @@ class IntConversionTest(TestCase):
     @parameterized.expand(_CONVERSION_TEST_CASES)
     def test_int_to_bytes(self, number, buf):
         self.assertEqual(bytearray(buf), int_to_bytes(number))
+
+
+class MemberSelectionTest(TestCase):
+    def test_selects_from_larger_version_group(self):
+        version0 = SimpleNamespace(major=5, minor=7)
+        version1 = SimpleNamespace(major=5, minor=8)
+        members = [
+            SimpleNamespace(version=version0, lite_member=False),
+            SimpleNamespace(version=version1, lite_member=False),
+            SimpleNamespace(version=version1, lite_member=False),
+        ]
+
+        with patch("hazelcast.util.random.randrange", side_effect=lambda start, stop: stop - 1):
+            selected = member_of_larger_same_version_group(members)
+
+        self.assertIs(selected, members[2])
