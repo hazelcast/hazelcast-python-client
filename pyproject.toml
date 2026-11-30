@@ -1,0 +1,5 @@
+[build-system]
+requires = ["setuptools==84.2.1", "python-sbom[setuptools]==0.5.0"]
+build-backend = "setuptools.build_meta:__legacy__"
+
+[tool.python-sbom]
