@@ -20,6 +20,7 @@ from hazelcast.protocol.codec import (
 from hazelcast.proxy.cp.atomic_long import AtomicLong
 from hazelcast.proxy.cp.atomic_reference import AtomicReference
 from hazelcast.proxy.cp.count_down_latch import CountDownLatch
+from hazelcast.proxy.cp.cp_map import CPMap
 from hazelcast.proxy.cp.fenced_lock import FencedLock
 from hazelcast.proxy.cp.semaphore import SessionAwareSemaphore, SessionlessSemaphore, Semaphore
 from hazelcast.util import check_true, AtomicInteger, thread_id
@@ -151,6 +152,25 @@ class CPSubsystem:
         """
         return self._proxy_manager.get_or_create(SEMAPHORE_SERVICE, name)
 
+    def get_map(self, name: str) -> CPMap:
+        """Returns the distributed CP Map instance with given name.
+
+        The instance is created on CP Subsystem.
+
+        If no group name is given within the ``name`` argument, then the
+        CP Map instance will be created on the DEFAULT CP group.
+        If a group name is given, like ``.get_map("myMap@group1")``, the given
+        group will be initialized first, if not initialized already, and then
+        the instance will be created on this group.
+
+        Args:
+            name: Name of the CP Map.
+
+        Returns:
+            The CP Map proxy for the given name.
+        """
+        return self._proxy_manager.get_or_create(CP_MAP_SERVICE, name)
+
 
 _DEFAULT_GROUP_NAME = "default"
 _METADATA_CP_GROUP_NAME = "metadata"
@@ -190,6 +210,7 @@ ATOMIC_REFERENCE_SERVICE = "hz:raft:atomicRefService"
 COUNT_DOWN_LATCH_SERVICE = "hz:raft:countDownLatchService"
 LOCK_SERVICE = "hz:raft:lockService"
 SEMAPHORE_SERVICE = "hz:raft:semaphoreService"
+CP_MAP_SERVICE = "hz:raft:mapService"
 
 
 class CPProxyManager:
@@ -213,6 +234,8 @@ class CPProxyManager:
             return self._create_fenced_lock(group_id, proxy_name, object_name)
         elif service_name == SEMAPHORE_SERVICE:
             return self._create_semaphore(group_id, proxy_name, object_name)
+        elif service_name == CP_MAP_SERVICE:
+            return CPMap(self._context, group_id, service_name, proxy_name, object_name)
         else:
             raise ValueError("Unknown service name: %s" % service_name)
 
