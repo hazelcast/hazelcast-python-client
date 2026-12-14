@@ -8,11 +8,13 @@ from hazelcast.cp import (
     COUNT_DOWN_LATCH_SERVICE,
     SEMAPHORE_SERVICE,
     LOCK_SERVICE,
+    CP_MAP_SERVICE,
 )
 from hazelcast.internal.asyncio_invocation import Invocation
 from hazelcast.internal.asyncio_proxy.atomic_long import AtomicLong
 from hazelcast.internal.asyncio_proxy.atomic_reference import AtomicReference
 from hazelcast.internal.asyncio_proxy.countdown_latch import CountDownLatch
+from hazelcast.internal.asyncio_proxy.cp_map import CPMap
 from hazelcast.internal.asyncio_proxy.fenced_lock import FencedLock
 from hazelcast.internal.asyncio_proxy.semaphore import (
     Semaphore,
@@ -151,6 +153,25 @@ class CPSubsystem:
         """
         return await self._proxy_manager.get_or_create(SEMAPHORE_SERVICE, name)
 
+    async def get_map(self, name: str) -> CPMap:
+        """Returns the distributed CP Map instance with given name.
+
+        The instance is created on CP Subsystem.
+
+        If no group name is given within the ``name`` argument, then the
+        CP Map instance will be created on the DEFAULT CP group.
+        If a group name is given, like ``.get_map("myMap@group1")``, the given
+        group will be initialized first, if not initialized already, and then
+        the instance will be created on this group.
+
+        Args:
+            name: Name of the CP Map.
+
+        Returns:
+            The CP Map proxy for the given name.
+        """
+        return await self._proxy_manager.get_or_create(CP_MAP_SERVICE, name)
+
 
 class CPProxyManager:
     def __init__(self, context):
@@ -173,6 +194,8 @@ class CPProxyManager:
             return await self._create_fenced_lock(group_id, proxy_name, object_name)
         elif service_name == SEMAPHORE_SERVICE:
             return await self._create_semaphore(group_id, proxy_name, object_name)
+        elif service_name == CP_MAP_SERVICE:
+            return CPMap(self._context, group_id, service_name, proxy_name, object_name)
 
         raise ValueError("Unknown service name: %s" % service_name)
 
