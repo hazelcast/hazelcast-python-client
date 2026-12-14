@@ -1,6 +1,7 @@
 __all__ = [
     "AtomicLong",
     "AtomicReference",
+    "CPMap",
     "CPSubsystem",
     "CountDownLatch",
     "EntryEventCallable",
@@ -45,3 +46,4 @@ from hazelcast.internal.asyncio_proxy.semaphore import Semaphore
 from hazelcast.internal.asyncio_proxy.fenced_lock import FencedLock
 from hazelcast.internal.asyncio_proxy.topic import Topic
 from hazelcast.internal.asyncio_lock_context import LockContext
+from hazelcast.internal.asyncio_proxy.cp_map import CPMap

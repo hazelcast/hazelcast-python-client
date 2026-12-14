@@ -121,7 +121,7 @@ class CPMap(BaseCPProxy["BlockingCPMap"], typing.Generic[KeyType, ElementType]):
             key_data = self._to_data(key)
             value_data = self._to_data(value)
         except SchemaNotReplicatedError as e:
-            return self._send_schema_and_retry(e, self.put, key, value)
+            return self._send_schema_and_retry(e, self.put_if_absent, key, value)
 
         codec = cp_map_put_if_absent_codec
         request = codec.encode_request(self._group_id, self._object_name, key_data, value_data)
